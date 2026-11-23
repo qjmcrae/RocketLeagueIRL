@@ -46,18 +46,11 @@ int pulse_max_allowable_speed = 1700;  // This seems fairly reasonable right now
 // Setup program-level stuff, i.e. timers, etc.
 //=====================================================//
 
-// Battery Voltage
-float volts_total;
-float volts_cell_1;
-float volts_cell_2;
-
 bool beeped = 0;
 
 volatile int LCD_screen = 2;
 int LCD_screen_old = 0;
-int num_LCD_screens = 3;
-float alpha = 0.5;
-volatile byte alpha_case = 1;
+int num_LCD_screens = 4;
 
 int neo_delay = 100;
 unsigned long neo_time = 0;
@@ -67,10 +60,21 @@ byte disp_freq = 2;  // in hz
 int disp_delay = 1000 / disp_freq;
 unsigned long disp_time = 0;
 
+// Battery Voltage
+float volts_total = 10;  //probably doesn't matter, but initializing to make filter happy
+float volts_min = 10;  // initialize to larger than real value - make sure early on we just show true min, not artificial min
+float low_voltage_threshold = 7.0;  // This might-should be adjusted - trying to capture reasonable value.
+bool LOW_BATTERY = 0;
+
+byte calc_batt_freq = 5;  // in hz
+int calc_batt_delay = 1000 / calc_batt_freq;
+unsigned long calc_batt_time = 0;
+
 // distance calculation info
 int calc_dist_freq = 10;  // in hz
 long calc_dist_delay = 1000 / calc_dist_freq;
 unsigned long calc_dist_time = 0;
+float alpha_speed  = 0.5;
 
 // Servo variables ...
 int servo_write_freq = 25;  // in hz
@@ -91,8 +95,8 @@ int throttle_pulse;
 // wall avoidance and braking
 float closing_speed;
 float time_to_impact = 999;
-volatile float TTI_threshold = 1.0;
-float closing_speed_threshold = 1.5;
+volatile float TTI_threshold = 0.7;
+volatile float closing_speed_threshold = 5.0;
 
 
 

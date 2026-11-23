@@ -13,11 +13,11 @@ void isr_encoder() {
   if (interruptTime - lastInterruptTime > 100) {
     // alpha_case += 1;
     if (digitalRead(Dt) == LOW) {
-      TTI_threshold += 0.1;
+      TTI_threshold += 0.5;
     } else {
-      TTI_threshold -= 0.1;
+      TTI_threshold -= 0.5;
     }
-    TTI_threshold = constrain(TTI_threshold, 0.1, 3.0);  // Cap screens at limits
+    TTI_threshold = constrain(TTI_threshold, 0.0, 10.0);  // Cap screens at limits
   }
   // if (interruptTime - lastInterruptTime > 100) {
   //   if (digitalRead(Dt) == LOW) {

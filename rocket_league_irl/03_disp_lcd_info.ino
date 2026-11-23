@@ -24,9 +24,9 @@ void disp_lcd_info() {
     // case 4:  // Radio Information
     //   Radio_Screen();
     //   break;
-    // case 6:  // Battery Information
-    //   Battery_Screen();
-    //   break;
+    case 3:  // Battery Information
+      Battery_Screen();
+      break;
     default:
       lcd.setCursor(0, 1);
       lcd.print(F("**Undefined Screen**"));
@@ -77,7 +77,7 @@ void Main_Screen() {  //
   lcd.setCursor(0,3);
   lcd.print("alpha:    ");
   lcd.setCursor(7,3);
-  lcd.print(alpha);
+  lcd.print(alpha_speed);
   lcd.setCursor(10, 1);
 
 }
@@ -98,32 +98,40 @@ void Collision_Screen() {  // Radio Information
   lcd.setCursor(14,1);
   lcd.print(max_pulse_throttle);
   lcd.setCursor(0,2);
-  lcd.print(F("TTI:     Thresh:    "));
+  lcd.print(F("TTI:       /        "));
   lcd.setCursor(4,2);
-  lcd.print(time_to_impact);
-  lcd.setCursor(16,2);
-  lcd.print(TTI_threshold);
+  lcd.print(constrain(time_to_impact,-9.9,9.9),1);
+  lcd.setCursor(13,2);
+  lcd.print(TTI_threshold,1);
+  lcd.setCursor(0,3);
+  lcd.print(F("CS:        /        "));
+  lcd.setCursor(4,3);
+  lcd.print(closing_speed,1);
+  lcd.setCursor(13,3);
+  lcd.print(closing_speed_threshold,1);
 }
 
-// void Battery_Screen() {  // Battery Information
-//   //   01234567890123456789
-//   //0     Battery Status
-//   //1  Cell 1: ##.## V
-//   //2  Cell 2: ##.## V
-//   //3  Total : ##.## V
-//   calc_batt_voltage();  // measure battery voltage
-//   lcd.setCursor(0, 0);
-//   lcd.print(F("   Battery Status   "));
-//   lcd.setCursor(0, 1);
-//   lcd.print(F("Cell 1: "));
-//   lcd.print(volts_cell_1);
-//   lcd.print(F(" V"));
-//   lcd.setCursor(0, 2);
-//   lcd.print(F("Cell 2: "));
-//   lcd.print(volts_cell_2);
-//   lcd.print(F(" V"));
-//   lcd.setCursor(0, 3);
-//   lcd.print(F("Total : "));
-//   lcd.print(volts_total);
-//   lcd.print(F(" V"));
-// }
+void Battery_Screen() {  // Battery Information
+  //   01234567890123456789
+  //0     Battery Status
+  //1  Cell 1: ##.## V
+  //2  Cell 2: ##.## V
+  //3  Total : ##.## V
+  // calc_batt_voltage();  // measure battery voltage
+  lcd.setCursor(0, 0);
+  lcd.print(F("   Battery Status   "));
+  if (LOW_BATTERY) {
+    lcd.setCursor(0, 1);
+    lcd.print("WARNING:Low Battery!");
+  }
+  lcd.setCursor(0, 2);
+  lcd.print(F("Min Batt: "));
+  lcd.print(volts_min);
+  lcd.print(F(" V"));
+
+  lcd.setCursor(0, 3);
+  lcd.print(F("Battery : "));
+  lcd.print(volts_total);
+  lcd.print(F(" V"));
+}
+
