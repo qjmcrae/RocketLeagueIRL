@@ -15,7 +15,7 @@ void calc_batt_voltage() {
   const int R1 = 470;
   const int R2 = 150;
   const float volts_threshold = 2.5;   // min threshold - idea is if we don't have this, assume we're not plugged in
-  float tot_batt_scale = 1.01;  // Emperically measured value
+  float tot_batt_scale = 1.0;  // Emperically measured value - seems to be dead on right now
   analogRead(batt_volt_pin);    // quick "primer" read to get it moving since we have extremely high resistors (see chatGPT)
   float tmp1 = analogRead(batt_volt_pin) * 5.0 / 1023.0;
 
@@ -28,28 +28,6 @@ void calc_batt_voltage() {
   if (volts_total < low_voltage_threshold && volts_total > volts_threshold) LOW_BATTERY = 1;  // If low voltage, but enough to be convinced it is actually plugged in
 
 }  //End of calc_batt_voltage
-
-
-// // ************************   CALC_BATT_VOLTAGE   ************************//
-
-// // This function should calculate the total battery voltage using a voltage divider on pin A1,
-// // and cell 1 voltage using a voltage divider on pin A0.
-// // It assume the voltage dividers has values of R1, R2, R3, and R4
-// void calc_batt_voltage() {
-//   const byte R1 = 100;
-//   const byte R2 = 39;
-//   const byte R3 = 100;
-//   const byte R4 = 100;
-//   float tot_batt_scale = 1.0401;   // Emperically measured value
-//   float cell_batt_scale = 1.0358;  // Emperically measured value
-//   float tmp1 = analogRead(batt_volt_pin) * 3.3 / 1024.0;
-//   volts_total = tmp1 * (R1 + R2) / R2 * tot_batt_scale;
-//   float tmp2 = analogRead(batt_cell_1_pin) * 3.3 / 1024.0;
-//   volts_cell_1 = tmp2 * (R3 + R4) / R4 * cell_batt_scale;
-//   volts_cell_2 = volts_total - volts_cell_1;
-
-// }  //End of calc_batt_voltage
-
 
 
 // ************************   GET_LIDAR_DATA   ************************//

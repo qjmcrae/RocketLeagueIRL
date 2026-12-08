@@ -9,8 +9,8 @@ void setup() {
   //Serial.println("Ice Hockey RC Car!");
 
 
-  pinMode(Clk, INPUT);                // D2
-  pinMode(Dt, INPUT);                 // D3
+  pinMode(Clk, INPUT_PULLUP);         // D2
+  pinMode(Dt, INPUT_PULLUP);          // D3
   pinMode(Sw, INPUT_PULLUP);          // D4
   pinMode(esc_out_pin, OUTPUT);       // D5
   pinMode(esc_in_pin, INPUT);         // D6
@@ -97,6 +97,20 @@ void loop()  //
   if (millis() > calc_batt_time) calc_batt_voltage();
 
 
+  // if battery is low (and plugged in), beep, and go to battery screen.  If it resets, reset buzzer.
+  static bool last_low_battery = 0;
+  if (LOW_BATTERY) {
+    digitalWrite(buzzer_pin, 1);
+    LCD_screen = 3;
+    last_low_battery = 1;  
+  }                           //
+  else if (last_low_battery)  //
+  {
+    last_low_battery = 0;
+    digitalWrite(buzzer_pin, 0);
+  }
+
+
   if (millis() > calc_dist_time) {
     // get distance from LIDAR sensor, calculate closing speed
     dist_lidar_ft = get_lidar_data();
@@ -139,8 +153,6 @@ void loop()  //
     // to braking so as to go in reverse
     static bool brake_disabled = 0;
     if (throttle_command < -10 && brake_disabled == 0) {
-      esc_servo.write(neutral_pulse_throttle + 25);  // this is in case there was auto-braking going on before we got here - need to reset
-      delay(75);
       esc_servo.write(min_pulse_throttle);
       delay(75);
       esc_servo.write(neutral_pulse_throttle);
@@ -152,21 +164,19 @@ void loop()  //
 
     // If impact is imminent, AND there is a positive throttle command, AND closing speed is high enough
     // to pontentially cause damage, hit the brakes...
-    if ((time_to_impact < TTI_threshold) && (throttle_command > 10) && (closing_speed > closing_speed_threshold))
+    digitalWrite(buzzer_pin, 0);
+    if ((time_to_impact < TTI_threshold) && (throttle_command > 10) && (closing_speed > closing_speed_threshold)) {
       esc_command = min_pulse_throttle;  // min_pulse_throttle is full brake
-
-
-    if (LOW_BATTERY) {
-      esc_command = esc_stop;
       digitalWrite(buzzer_pin, 1);
-      LCD_screen = 3;
-    } else
-      digitalWrite(buzzer_pin, 0);
+    }
+
+    // last check - if battery low, just stop
+    if (LOW_BATTERY) esc_command = esc_stop;
 
     // whatever was calculated, now send it to the ESC
     esc_servo.write(esc_command);
 
-    // // for debugging purposes - beep if in closing speed < threshold
+    // for debugging purposes - beep if in closing speed < threshold
     // if (closing_speed < closing_speed_threshold)
     //   digitalWrite(buzzer_pin, 0);
     // else
